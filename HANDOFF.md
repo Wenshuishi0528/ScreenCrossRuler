@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 版本：1.2.0（build 6）
+- 版本：1.2.1（build 7）
 - 作者：wenshuishi0528
 - 许可：Creative Commons Attribution 4.0 International（CC BY 4.0）
 - 平台：macOS 12 及以上
@@ -11,11 +11,11 @@
 - Bundle ID：`local.codex.screen-cross-ruler`
 - GitHub 目标：`Wenshuishi0528/ScreenCrossRuler`（Public）
 
-## 1.2.0 颜色与语言
+## 1.2.1 颜色与语言
 
 在“外观与显示”中点击中心圆环或原点右侧的色块，系统选色器会实时更新对应部分，并将该部分的 sRGB 值保存到本机。旧设置缺少这两个值时使用黑色。开启透明中心后仍绘制圆环与原点。
 
-语言菜单列出中文、English、Русский、Français、Español。设置、窗口标题和标尺菜单使用同一份五语文案。README 包含五种语言的介绍。[本版发布页](https://github.com/Wenshuishi0528/ScreenCrossRuler/releases/tag/v1.2.0)提供通用 ZIP、PKG 及校验值。
+语言切换栏在同一行显示中文、English、Русский、Français、Español。设置、窗口标题和标尺菜单使用同一份五语文案。README 包含五种语言的介绍。[本版发布页](https://github.com/Wenshuishi0528/ScreenCrossRuler/releases/tag/v1.2.1)提供通用 ZIP、PKG 及校验值。
 
 ## 1.1.2 多屏找回
 

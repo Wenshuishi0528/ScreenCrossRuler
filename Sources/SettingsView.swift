@@ -99,7 +99,7 @@ struct RulerSettingsView: View {
                     Text(language.displayName).tag(language)
                 }
             }
-            .pickerStyle(.menu)
+            .pickerStyle(.segmented)
             .labelsHidden()
             .padding(.vertical, 5)
         }
