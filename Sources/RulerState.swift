@@ -198,12 +198,18 @@ final class RulerState: ObservableObject {
     }
 
     func refreshScreens(preserveCenter: Bool = true) {
-        let previousCenter = centerScreenPoint
         displays = NSScreen.screens.compactMap(RulerDisplayMetric.init(screen:))
         guard !displays.isEmpty else { return }
 
         if preserveCenter, hasBootstrapped {
-            moveCenter(to: previousCenter)
+            if let same = displays.first(where: { $0.id == currentDisplayID }) {
+                moveCenter(to: same.measurement.clampedScreenPoint(same.measurement.screenPoint(
+                    xFromLeftCM: positionXCM, yFromTopCM: positionYCM
+                )))
+                savePosition()
+            } else {
+                centerOnScreen(containing: NSEvent.mouseLocation)
+            }
             return
         }
 
@@ -214,14 +220,12 @@ final class RulerState: ObservableObject {
             storedID = nil
         }
 
-        let preferred = storedID.flatMap { id in displays.first(where: { $0.id == id }) }
-            ?? NSScreen.main.flatMap(RulerDisplayMetric.init(screen:)).flatMap { main in
-                displays.first(where: { $0.id == main.id })
-            }
+        let preferred = display(containing: NSEvent.mouseLocation)
             ?? displays[0]
 
         currentDisplayID = preferred.id
-        if let storedX = defaults.object(forKey: RulerDefaultsKey.positionXCM) as? NSNumber,
+        if storedID == preferred.id,
+           let storedX = defaults.object(forKey: RulerDefaultsKey.positionXCM) as? NSNumber,
            let storedY = defaults.object(forKey: RulerDefaultsKey.positionYCM) as? NSNumber {
             positionXCM = min(max(CGFloat(storedX.doubleValue), 0), preferred.measurement.physicalWidthCM)
             positionYCM = min(max(CGFloat(storedY.doubleValue), 0), preferred.measurement.physicalHeightCM)

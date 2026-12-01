@@ -41,6 +41,7 @@ private final class RulerColorPanelController: NSObject, ObservableObject {
 
 struct RulerSettingsView: View {
     @ObservedObject var state: RulerState
+    let revealRuler: () -> Void
     @StateObject private var colorPanel = RulerColorPanelController()
 
     private var language: RulerLanguage { state.language }
@@ -233,7 +234,7 @@ struct RulerSettingsView: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
                 Button {
-                    state.centerOnScreen(containing: NSEvent.mouseLocation)
+                    revealRuler()
                 } label: {
                     Label(t(.moveToCursorScreen), systemImage: "scope")
                 }

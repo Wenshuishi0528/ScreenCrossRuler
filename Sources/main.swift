@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(.regular)
         state.bootstrapScreens()
         overlayController = RulerOverlayController(state: state)
         createStatusItem()
@@ -109,6 +109,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if state.isVisible {
             overlayController.hide()
         } else {
+            if state.currentDisplay?.measurement.frame.contains(NSEvent.mouseLocation) != true {
+                state.centerOnScreen(containing: NSEvent.mouseLocation)
+            }
             overlayController.show()
         }
         refreshLocalizedUI()
@@ -133,7 +136,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showSettings() {
         if settingsWindow == nil {
-            let hostingView = NSHostingView(rootView: RulerSettingsView(state: state))
+            let hostingView = NSHostingView(rootView: RulerSettingsView(state: state) { [weak self] in
+                self?.revealRulerOnCurrentScreen()
+            })
             let window = NSWindow(
                 contentRect: NSRect(x: 0, y: 0, width: 500, height: 780),
                 styleMask: [.titled, .closable, .miniaturizable],

@@ -251,21 +251,33 @@ final class RulerOverlayView: NSView {
 
 final class RulerOverlayController {
     private let state: RulerState
-    private let panel: NSPanel
-    private let overlayView: RulerOverlayView
+    private var panels: [NSPanel] = []
     private var pointerTimer: Timer?
     private var screenObserver: NSObjectProtocol?
 
     init(state: RulerState) {
         self.state = state
-        let frame = Self.combinedScreenFrame()
-        panel = NSPanel(
+        rebuildPanels()
+
+        pointerTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
+            self?.refreshMousePassThrough()
+        }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.state.refreshScreens()
+            self?.rebuildPanels()
+        }
+    }
+
+    private func makePanel(for frame: CGRect) -> NSPanel {
+        let panel = NSPanel(
             contentRect: frame,
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
-        overlayView = RulerOverlayView(frame: CGRect(origin: .zero, size: frame.size), state: state)
+        let overlayView = RulerOverlayView(frame: CGRect(origin: .zero, size: frame.size), state: state)
 
         panel.contentView = overlayView
         panel.isOpaque = false
@@ -277,17 +289,14 @@ final class RulerOverlayController {
         panel.acceptsMouseMovedEvents = true
         panel.ignoresMouseEvents = true
 
-        pointerTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
-            self?.refreshMousePassThrough()
-        }
+        panel.setFrame(frame, display: false)
+        return panel
+    }
 
-        screenObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.screenParametersChanged()
-        }
+    private func rebuildPanels() {
+        panels.forEach { $0.orderOut(nil) }
+        panels = NSScreen.screens.map { makePanel(for: $0.frame) }
+        if state.isVisible { panels.forEach { $0.orderFrontRegardless() } }
     }
 
     deinit {
@@ -299,38 +308,28 @@ final class RulerOverlayController {
 
     func show() {
         state.setVisible(true)
-        panel.orderFrontRegardless()
+        panels.forEach { $0.orderFrontRegardless() }
     }
 
     func hide() {
         state.setVisible(false)
-        panel.orderOut(nil)
+        panels.forEach { $0.orderOut(nil) }
     }
 
     func stop() {
         pointerTimer?.invalidate()
         pointerTimer = nil
-        panel.orderOut(nil)
+        panels.forEach { $0.orderOut(nil) }
     }
 
     private func refreshMousePassThrough() {
         guard state.isVisible else { return }
-        let shouldReceiveMouse = overlayView.activeDragHandle != nil
-            || overlayView.hitTarget(atGlobalPoint: NSEvent.mouseLocation) != nil
-        if panel.ignoresMouseEvents == shouldReceiveMouse {
-            panel.ignoresMouseEvents = !shouldReceiveMouse
+        let point = NSEvent.mouseLocation
+        for panel in panels {
+            guard let view = panel.contentView as? RulerOverlayView else { continue }
+            let receives = view.activeDragHandle != nil
+                || (panel.frame.contains(point) && view.hitTarget(atGlobalPoint: point) != nil)
+            if panel.ignoresMouseEvents == receives { panel.ignoresMouseEvents = !receives }
         }
-    }
-
-    private func screenParametersChanged() {
-        let frame = Self.combinedScreenFrame()
-        panel.setFrame(frame, display: true)
-        overlayView.frame = CGRect(origin: .zero, size: frame.size)
-        state.refreshScreens()
-        overlayView.needsDisplay = true
-    }
-
-    private static func combinedScreenFrame() -> CGRect {
-        NSScreen.screens.map(\.frame).reduce(CGRect.null) { $0.union($1) }
     }
 }
