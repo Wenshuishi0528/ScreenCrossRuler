@@ -82,6 +82,13 @@ struct RulerDisplayMetric: Equatable {
     }
 }
 
+enum CenterColorPart: String, CaseIterable {
+    case ring, origin
+
+    var label: RulerStringKey { self == .ring ? .ringColor : .originColor }
+    var defaultsKey: String { "ScreenCrossRuler.centerColor." + rawValue }
+}
+
 final class RulerState: ObservableObject {
     @Published private(set) var mode: RulerResizeMode
     @Published private(set) var arms: RulerArms
@@ -97,6 +104,7 @@ final class RulerState: ObservableObject {
     @Published private(set) var isLocked: Bool
     @Published private(set) var colorPreset: RulerColorPreset
     @Published private(set) var rulerColor: NSColor
+    @Published private var centerColors: [CenterColorPart: NSColor] = [:]
 
     private let defaults: UserDefaults
     private var displays: [RulerDisplayMetric] = []
@@ -104,6 +112,14 @@ final class RulerState: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        var savedColors: [CenterColorPart: NSColor] = [:]
+        for part in CenterColorPart.allCases {
+            if let rgb = defaults.array(forKey: part.defaultsKey) as? [Double],
+               rgb.count == 3, rgb.allSatisfy({ (0...1).contains($0) }) {
+                savedColors[part] = NSColor(srgbRed: rgb[0], green: rgb[1], blue: rgb[2], alpha: 1)
+            }
+        }
+        centerColors = savedColors
 
         func storedBool(_ key: String, default defaultValue: Bool) -> Bool {
             defaults.object(forKey: key) == nil ? defaultValue : defaults.bool(forKey: key)
@@ -360,6 +376,16 @@ final class RulerState: ObservableObject {
     func setLocked(_ value: Bool) {
         isLocked = value
         defaults.set(value, forKey: RulerDefaultsKey.isLocked)
+    }
+
+    func centerColor(_ part: CenterColorPart) -> NSColor {
+        centerColors[part] ?? .black
+    }
+
+    func setCenterColor(_ color: NSColor, for part: CenterColorPart) {
+        guard let rgb = color.usingColorSpace(.sRGB) else { return }
+        centerColors[part] = rgb.withAlphaComponent(1)
+        defaults.set([rgb.redComponent, rgb.greenComponent, rgb.blueComponent], forKey: part.defaultsKey)
     }
 
     func setColorPreset(_ preset: RulerColorPreset) {

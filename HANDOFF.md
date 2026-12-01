@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 版本：1.1.2（build 5）
+- 版本：1.2.0（build 6）
 - 作者：wenshuishi0528
 - 许可：Creative Commons Attribution 4.0 International（CC BY 4.0）
 - 平台：macOS 12 及以上
@@ -10,6 +10,12 @@
 - 工程边界：当前 `屏幕十字标尺` 独立仓库根目录
 - Bundle ID：`local.codex.screen-cross-ruler`
 - GitHub 目标：`Wenshuishi0528/ScreenCrossRuler`（Public）
+
+## 1.2.0 颜色与语言
+
+在“外观与显示”中点击中心圆环或原点右侧的色块，系统选色器会实时更新对应部分，并将该部分的 sRGB 值保存到本机。旧设置缺少这两个值时使用黑色。开启透明中心后仍绘制圆环与原点。
+
+语言菜单列出中文、English、Русский、Français、Español。设置、窗口标题和标尺菜单使用同一份五语文案。README 包含五种语言的介绍。[本版发布页](https://github.com/Wenshuishi0528/ScreenCrossRuler/releases/tag/v1.2.0)提供通用 ZIP、PKG 及校验值。
 
 ## 1.1.2 多屏找回
 
@@ -55,8 +61,8 @@
 - 独立模式的设置面板显示左、右、上、下四段长度。
 - 单段最短 0.5 cm、最长 500 cm；端点不能穿过中心。
 - 黑色外描边保留，不随用户颜色改变，以确保浅色背景下仍可辨认。
-- “中心透明”会清除中心孔内的横轴、纵轴和颜色填充，保留黑色外环，并在正中心重新绘制一个小黑色原点。
-- 关闭“中心透明”时，黑色外环内使用当前标尺颜色填充，小黑色原点仍保留。
+- “中心透明”会清除中心孔内的横轴、纵轴和填充。圆环与原点分别按所选颜色绘制。
+- 关闭“中心透明”时，外环内使用当前标尺颜色填充，原点仍保留。
 - “锁定”只禁用拖拽命中，不影响设置窗口精确输入或跨屏找回。
 - CC BY 4.0 按用户明确要求应用于整个公开项目；`ATTRIBUTION.md` 给出中英文署名方式。
 
@@ -66,8 +72,8 @@
 - `Sources/Localization.swift`：中英文字符串、作者和版本信息。
 - `Sources/RulerState.swift`：显示器、颜色、开关、位置及持久化。
 - `Sources/RulerOverlayView.swift`：绘制、命中、拖拽、始终置顶和鼠标穿透。
-- `Sources/SettingsView.swift`：双语设置界面。
-- `Sources/main.swift`：应用生命周期、双语菜单栏和设置窗口。
+- `Sources/SettingsView.swift`：多语言设置界面。
+- `Sources/main.swift`：应用生命周期、多语言菜单栏和设置窗口。
 - `Tests/RulerGeometryTests.swift`：缩放、限制和厘米坐标测试。
 - `Tests/RulerPreferencesTests.swift`：新选项默认值、持久化、颜色和本地化测试。
 

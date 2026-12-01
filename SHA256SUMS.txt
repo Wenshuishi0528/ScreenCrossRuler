@@ -1,2 +1,2 @@
-fbabd4593dd7002f92ab546b98ee4e496d99d0e04b422a98503a29c71b2d404a  ScreenCrossRuler-1.1.2-macOS-universal.zip
-56e8910a30aa537d973141f7a5665c59e86900b406df0c06807bf330e0147d75  ScreenCrossRuler-1.1.2-unsigned.pkg
+1042276f9c898ae35c525a02a863e59c4625b7092f4b1681e4d386b9860980bb  ScreenCrossRuler-1.2.0-macOS-universal.zip
+c96175412cdb08f6b227a6d5146849505e7fd32255144f2013c0d137549de212  ScreenCrossRuler-1.2.0-unsigned.pkg

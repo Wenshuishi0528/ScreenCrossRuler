@@ -14,14 +14,17 @@ private let centimeterFormatter: NumberFormatter = {
 
 private final class RulerColorPanelController: NSObject, ObservableObject {
     private weak var state: RulerState?
+    private var part: CenterColorPart?
 
-    func present(for state: RulerState) {
+    func present(for state: RulerState, part: CenterColorPart? = nil) {
         self.state = state
+        self.part = part
         let panel = NSColorPanel.shared
-        panel.title = rulerText(.customColorPanelTitle, language: state.language)
+        panel.setAction(nil)
+        panel.title = rulerText(part?.label ?? .customColorPanelTitle, language: state.language)
         panel.showsAlpha = false
         panel.isContinuous = true
-        panel.color = state.rulerColor
+        panel.color = part.map(state.centerColor) ?? state.rulerColor
         panel.setTarget(self)
         panel.setAction(#selector(colorChanged(_:)))
         NSApp.activate(ignoringOtherApps: true)
@@ -35,7 +38,11 @@ private final class RulerColorPanelController: NSObject, ObservableObject {
     }
 
     @objc private func colorChanged(_ sender: NSColorPanel) {
-        state?.setCustomRulerColor(sender.color)
+        if let part {
+            state?.setCenterColor(sender.color, for: part)
+        } else {
+            state?.setCustomRulerColor(sender.color)
+        }
     }
 }
 
@@ -86,13 +93,13 @@ struct RulerSettingsView: View {
         GroupBox(label: Label(t(.language), systemImage: "character.bubble")) {
             Picker(t(.language), selection: Binding(
                 get: { state.language },
-                set: { state.setLanguage($0) }
+                set: { colorPanel.dismiss(); state.setLanguage($0) }
             )) {
                 ForEach(RulerLanguage.allCases) { language in
                     Text(language.displayName).tag(language)
                 }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
             .labelsHidden()
             .padding(.vertical, 5)
         }
@@ -125,6 +132,21 @@ struct RulerSettingsView: View {
                     } label: {
                         Text(rulerText(state.colorPreset.localizedKey, language: language))
                             .frame(minWidth: 112, alignment: .leading)
+                    }
+                }
+                ForEach(CenterColorPart.allCases, id: \.self) { part in
+                    HStack {
+                        Text(t(part.label))
+                        Spacer()
+                        Button {
+                            colorPanel.present(for: state, part: part)
+                        } label: {
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color(nsColor: state.centerColor(part)))
+                                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.secondary))
+                                .frame(width: 34, height: 16)
+                        }
+                        .accessibilityLabel(Text(t(part.label)))
                     }
                 }
                 Divider()

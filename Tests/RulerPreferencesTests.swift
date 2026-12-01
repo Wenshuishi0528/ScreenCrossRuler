@@ -64,6 +64,18 @@ private struct RulerPreferencesTests {
         try expect(rulerText(.settings, language: .zh) == "设置…", "Chinese localization is incorrect")
         try expect(rulerText(.settings, language: .en) == "Settings…", "English localization is incorrect")
 
+        for part in CenterColorPart.allCases {
+            try expect(state.centerColor(part) == .black, "existing and new users must start with black handles")
+        }
+        state.setCenterColor(.red, for: .ring)
+        state.setCenterColor(.blue, for: .origin)
+        for language in [RulerLanguage.ru, .fr, .es] {
+            state.setLanguage(language)
+            let saved = RulerState(defaults: defaults)
+            try expect(saved.language == language, "language selection did not persist")
+            try expect(saved.centerColor(.ring).usingColorSpace(.sRGB)!.redComponent > 0.9, "ring color lost")
+            try expect(saved.centerColor(.origin).usingColorSpace(.sRGB)!.blueComponent > 0.9, "origin color lost")
+        }
         print("RULER_PREFERENCES_TESTS_PASSED")
     }
 }

@@ -219,7 +219,7 @@ final class RulerOverlayView: NSView {
             context.fillEllipse(in: rect(around: point, radius: 4.5))
         }
 
-        context.setFillColor(NSColor.black.withAlphaComponent(0.9).cgColor)
+        context.setFillColor(state.centerColor(.ring).withAlphaComponent(0.9).cgColor)
         context.fillEllipse(in: rect(around: geometry.center, radius: 10))
         if state.transparentCenter {
             context.saveGState()
@@ -230,7 +230,7 @@ final class RulerOverlayView: NSView {
             context.setFillColor(color.cgColor)
             context.fillEllipse(in: rect(around: geometry.center, radius: 6.5))
         }
-        context.setFillColor(NSColor.black.withAlphaComponent(0.95).cgColor)
+        context.setFillColor(state.centerColor(.origin).withAlphaComponent(0.95).cgColor)
         context.fillEllipse(in: rect(around: geometry.center, radius: 2.2))
     }
 
